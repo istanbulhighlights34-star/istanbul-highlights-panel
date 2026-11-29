@@ -1,76 +1,234 @@
+import io
 import os
+from pathlib import Path
+import tempfile
 import unittest
 from datetime import datetime
-from unittest.mock import Mock,patch
+from unittest.mock import Mock, patch
+from PIL import Image
+
 import automatic
+import brand
 import site_content
 
-HTML='<html lang="en"><head><meta property="og:type" content="article"><meta property="og:image" content="/images/place.jpg"></head><body><h1>Hagia Sophia</h1><p>The cultural heritage of two empires and a timeless dome at the heart of Istanbul.</p><img src="https://elsewhere.example/photo.jpg"><img src="/images/place2.jpg"></body></html>'
+HTML = (
+    '<html lang="en"><head>'
+    '<meta property="og:type" content="article">'
+    '<meta property="og:image" content="/images/place.jpg">'
+    '</head><body>'
+    '<h1>Hagia Sophia</h1>'
+    '<p>Listen to this page</p>'
+    '<div id="content-text">'
+    '<h2>An Eternal Monument</h2>'
+    '<p>The cultural heritage of two empires and a dome that defies the centuries at the heart of Istanbul.</p>'
+    '<h2>Planning your visit</h2>'
+    '<p>Arrive around 08:30 before tour groups peak, carry a scarf for the prayer hall, and keep 90 minutes free.</p>'
+    '</div>'
+    '<img src="https://elsewhere.example/photo.jpg">'
+    '<img src="/images/place2.jpg">'
+    '</body></html>'
+)
+
+
+def _dummy_jpeg_bytes(color=(70, 130, 160), size=(800, 600)):
+    buf = io.BytesIO()
+    Image.new('RGB', size, color).save(buf, format='JPEG')
+    return buf.getvalue()
+
+
 class MemoryLedger:
-    def __init__(self):self.posts=[]
-    def get(self,id):return next((p for p in self.posts if p['id']==id),None)
-    def rows(self):return self.posts
-    def insert(self,post):self.posts.append(dict(post));return True
-    def change(self,id,old,**data):
-        p=self.get(id)
-        if p['status']!=old:return False
-        p.update(data);return True
+    def __init__(self):
+        self.posts = []
+
+    def get(self, id):
+        return next((p for p in self.posts if p['id'] == id), None)
+
+    def rows(self):
+        return self.posts
+
+    def insert(self, post):
+        self.posts.append(dict(post))
+        return True
+
+    def change(self, id, old, **data):
+        p = self.get(id)
+        if not p or p['status'] != old:
+            return False
+        p.update(data)
+        return True
+
+
 class AutomationTests(unittest.TestCase):
     def test_times_and_no_catchup(self):
-        for utc_hour,local_hour in [(6,9),(8,11),(14,17)]:
-            slot=automatic.due_slot(datetime.fromisoformat(f'2026-10-09T{utc_hour:02}:00:00+00:00'))
-            self.assertEqual(slot.hour,local_hour)
-        for stamp in ['2026-10-09T05:59:00+00:00']:
+        for utc_hour, local_hour in [(9, 12), (15, 18)]:
+            slot = automatic.due_slot(datetime.fromisoformat(f'2026-10-09T{utc_hour:02}:00:00+00:00'))
+            self.assertEqual(slot.hour, local_hour)
+        for stamp in ['2026-10-09T08:59:00+00:00']:
             self.assertIsNone(automatic.due_slot(datetime.fromisoformat(stamp)))
+
     def test_delayed_run_uses_only_latest_slot_today(self):
-        for stamp,hour in [('2026-10-15T11:09:00+00:00',11),('2026-10-16T17:54:00+00:00',17),('2026-10-17T10:24:00+00:00',11)]:
-            self.assertEqual(automatic.due_slot(datetime.fromisoformat(stamp)).hour,hour)
+        for stamp, hour in [
+            ('2026-10-15T11:09:00+00:00', 12),
+            ('2026-10-16T17:54:00+00:00', 18),
+            ('2026-10-17T10:24:00+00:00', 12),
+        ]:
+            self.assertEqual(automatic.due_slot(datetime.fromisoformat(stamp)).hour, hour)
         self.assertIsNone(automatic.due_slot(datetime.fromisoformat('2026-10-17T22:00:00+00:00')))
-    def test_only_english_site_photos(self):
-        item=site_content.place('https://istanbulhighlights.com/en/ayasofya',HTML)
-        self.assertEqual(len(item['images']),2)
-        self.assertIn('Discover more at https://istanbulhighlights.com — link in bio.',site_content.caption(item))
-        self.assertLess(len(item['summary']),450)
-        with self.assertRaises(ValueError):site_content.place('https://istanbulhighlights.com/en/x',HTML.replace('lang="en"','lang="tr"'))
-        for url in ['http://istanbulhighlights.com/images/x.jpg','https://istanbulhighlights.com.evil.test/x','https://elsewhere.test/x','https://istanbulhighlights.com:444/x','https://user@istanbulhighlights.com/x']:
-            with self.assertRaises(ValueError):site_content.site_url(url)
-    def exercise(self,failure=False):
-        ledger=MemoryLedger();client=Mock();client.account_info.return_value.username='istanbul.highlights';client.photo_upload.return_value=Mock(pk=123,code='confirmed')
-        if failure:client.photo_upload.side_effect=TimeoutError()
-        item=site_content.place('https://istanbulhighlights.com/en/ayasofya',HTML);item['image_url']=item['images'][0]
-        now=datetime.fromisoformat('2026-10-09T06:00:00+00:00')
-        env={'IG_USERNAME':'istanbul.highlights','IG_PASSWORD':'test-password','IG_SESSION':'{}'}
-        with patch.dict(os.environ,env),patch('automatic.select_content',return_value=(item,b'photo')),patch('automatic.render_free_design'):
+
+    def test_discover_skips_hubs_and_only_english_site_photos(self):
+        nav_html = (
+            '<a href="/en/ayasofya">Hagia Sophia</a>'
+            '<a href="/en/destinations">Destinations</a>'
+            '<a href="/en/discover-istanbul">Discover</a>'
+            '<a href="/en/emergency-consular">Emergency</a>'
+        )
+        urls = site_content.discover(nav_html)
+        self.assertEqual(urls, ['https://istanbulhighlights.com/en/ayasofya'])
+
+        item = site_content.place('https://istanbulhighlights.com/en/ayasofya', HTML)
+        self.assertEqual(len(item['images']), 2)
+        cap = site_content.caption(item)
+        self.assertNotIn('#events', cap)
+        self.assertNotIn('https://istanbulhighlights.com', cap)
+        self.assertIn('#VisitIstanbul', cap)
+        self.assertIn('in our bio', cap)
+        self.assertLess(len(item['summary']), 450)
+
+        slides = site_content.slide_copy(item)
+        self.assertIn('08:30', slides['tip_text'])
+        self.assertNotIn('Listen to this page', slides['story_text'])
+
+        with self.assertRaises(ValueError):
+            site_content.place('https://istanbulhighlights.com/en/x', HTML.replace('lang="en"', 'lang="tr"'))
+        for url in [
+            'http://istanbulhighlights.com/images/x.jpg',
+            'https://istanbulhighlights.com.evil.test/x',
+            'https://elsewhere.test/x',
+            'https://istanbulhighlights.com:444/x',
+            'https://user@istanbulhighlights.com/x',
+        ]:
+            with self.assertRaises(ValueError):
+                site_content.site_url(url)
+
+    def test_carousel_rendering_produces_four_slides(self):
+        item = site_content.place('https://istanbulhighlights.com/en/ayasofya', HTML)
+        slides_data = site_content.slide_copy(item)
+        with tempfile.TemporaryDirectory() as tmp:
+            p1 = Path(tmp) / 'a.jpg'
+            p2 = Path(tmp) / 'b.jpg'
+            p1.write_bytes(_dummy_jpeg_bytes((45, 95, 130)))
+            p2.write_bytes(_dummy_jpeg_bytes((120, 100, 80)))
+            out_slides = brand.render_carousel([p1, p2], Path(tmp) / 'out', item, slides_data)
+            self.assertEqual(len(out_slides), 4)
+            for s in out_slides:
+                self.assertTrue(s.is_file())
+                with Image.open(s) as img:
+                    self.assertEqual(img.size, (1080, 1350))
+
+    def exercise_carousel(self, failure=False):
+        ledger = MemoryLedger()
+        client = Mock()
+        client.account_info.return_value.username = 'istanbul.highlights'
+        client.location_search.return_value = [Mock(name='Hagia Sophia')]
+        client.album_upload.return_value = Mock(pk=123, code='confirmed')
+        if failure:
+            client.album_upload.side_effect = TimeoutError()
+        item = site_content.place('https://istanbulhighlights.com/en/ayasofya', HTML)
+        item['image_url'] = item['images'][0]
+        now = datetime.fromisoformat('2026-10-09T09:00:00+00:00')
+        env = {'IG_USERNAME': 'istanbul.highlights', 'IG_PASSWORD': 'test-password', 'IG_SESSION': '{}'}
+        photos = [_dummy_jpeg_bytes((50, 100, 140)), _dummy_jpeg_bytes((140, 110, 85))]
+        with patch.dict(os.environ, env), patch('automatic.select_content', return_value=(item, photos)):
             if failure:
-                with self.assertRaises(RuntimeError):automatic.run(now,ledger,lambda:client)
-            else:automatic.run(now,ledger,lambda:client)
-            automatic.run(now,ledger,lambda:client)
-        self.assertEqual(client.photo_upload.call_count,1)
-        self.assertEqual(ledger.posts[0]['status'],'uncertain' if failure else 'published')
-    def test_single_publish_per_slot(self):self.exercise()
-    def test_uncertain_never_retries(self):self.exercise(True)
+                with self.assertRaises(RuntimeError):
+                    automatic.run(now, ledger, lambda: client)
+            else:
+                automatic.run(now, ledger, lambda: client)
+            automatic.run(now, ledger, lambda: client)
+        self.assertEqual(client.album_upload.call_count, 1)
+        self.assertEqual(ledger.posts[0]['status'], 'uncertain' if failure else 'published')
+        self.assertEqual(ledger.posts[0]['format'], 'carousel')
+
+    def test_single_carousel_per_slot(self):
+        self.exercise_carousel()
+
+    def test_uncertain_never_retries(self):
+        self.exercise_carousel(True)
+
+    def test_reel_slot_uses_clip_upload_and_falls_back_when_no_ffmpeg(self):
+        ledger = MemoryLedger()
+        client = Mock()
+        client.account_info.return_value.username = 'istanbul.highlights'
+        client.location_search.return_value = []
+        client.clip_upload.return_value = Mock(pk=456, code='reelcode')
+        client.album_upload.return_value = Mock(pk=789, code='carouselcode')
+        item = site_content.place('https://istanbulhighlights.com/en/ayasofya', HTML)
+        item['image_url'] = item['images'][0]
+        now_reel = datetime.fromisoformat('2026-10-09T15:00:00+00:00')
+        env = {'IG_USERNAME': 'istanbul.highlights', 'IG_PASSWORD': 'test-password', 'IG_SESSION': '{}'}
+        photos = [_dummy_jpeg_bytes((50, 100, 140)), _dummy_jpeg_bytes((140, 110, 85))]
+
+        with (
+            patch.dict(os.environ, env),
+            patch('automatic.select_content', return_value=(item, photos)),
+            patch('automatic.reels.ffmpeg_available', return_value=True),
+            patch('automatic.reels.render_reel', return_value=True),
+        ):
+            automatic.run(now_reel, ledger, lambda: client)
+        self.assertEqual(client.clip_upload.call_count, 1)
+        self.assertEqual(ledger.posts[0]['format'], 'reel')
+        self.assertIn('/reel/reelcode/', ledger.posts[0]['instagram_url'])
+
+        ledger2 = MemoryLedger()
+        with (
+            patch.dict(os.environ, env),
+            patch('automatic.select_content', return_value=(item, photos)),
+            patch('automatic.reels.ffmpeg_available', return_value=False),
+        ):
+            automatic.run(now_reel, ledger2, lambda: client)
+        self.assertEqual(client.album_upload.call_count, 1)
+        self.assertEqual(ledger2.posts[0]['format'], 'carousel')
+
     def test_failed_ledger_commit_never_uploads(self):
-        ledger=MemoryLedger();ledger.insert=Mock(side_effect=RuntimeError('cannot commit'));client=Mock()
-        item=site_content.place('https://istanbulhighlights.com/en/ayasofya',HTML);item['image_url']=item['images'][0]
-        with patch.dict(os.environ,{'IG_USERNAME':'istanbul.highlights','IG_PASSWORD':'x','IG_SESSION':'{}'}),patch('automatic.select_content',return_value=(item,b'x')):
-            with self.assertRaises(RuntimeError):automatic.run(datetime.fromisoformat('2026-10-09T06:00:00+00:00'),ledger,lambda:client)
+        ledger = MemoryLedger()
+        ledger.insert = Mock(side_effect=RuntimeError('cannot commit'))
+        client = Mock()
+        item = site_content.place('https://istanbulhighlights.com/en/ayasofya', HTML)
+        item['image_url'] = item['images'][0]
+        with patch.dict(os.environ, {'IG_USERNAME': 'istanbul.highlights', 'IG_PASSWORD': 'x', 'IG_SESSION': '{}'}), patch(
+            'automatic.select_content', return_value=(item, [_dummy_jpeg_bytes()])
+        ):
+            with self.assertRaises(RuntimeError):
+                automatic.run(datetime.fromisoformat('2026-10-09T09:00:00+00:00'), ledger, lambda: client)
+        client.album_upload.assert_not_called()
         client.photo_upload.assert_not_called()
+
     def test_no_upload_route(self):
         from panel.app import create_app
-        with patch.dict(os.environ,{'PANEL_PASSWORD':'test','PANEL_SESSION_SECRET':'test'}):
-            app=create_app();app.config['SESSION_COOKIE_SECURE']=False;client=app.test_client()
-            self.assertEqual(client.get('/health').status_code,200)
-            self.assertEqual(client.get('/').status_code,302)
-            with client.session_transaction() as session:session['owner']=True;session['csrf']='token'
-            self.assertEqual(client.post('/preview',data={'csrf':'token'}).status_code,404)
+
+        with patch.dict(os.environ, {'PANEL_PASSWORD': 'test', 'PANEL_SESSION_SECRET': 'test'}):
+            app = create_app()
+            app.config['SESSION_COOKIE_SECURE'] = False
+            client = app.test_client()
+            self.assertEqual(client.get('/health').status_code, 200)
+            self.assertEqual(client.get('/').status_code, 302)
+            with client.session_transaction() as session:
+                session['owner'] = True
+                session['csrf'] = 'token'
+            self.assertEqual(client.post('/preview', data={'csrf': 'token'}).status_code, 404)
             with patch('panel.app.Ledger') as ledger:
-                ledger.return_value.rows.return_value=[]
-                html=client.get('/').data.decode()
-                self.assertIn('09:00',html);self.assertNotIn('type="file"',html)
+                ledger.return_value.rows.return_value = []
+                html = client.get('/').data.decode()
+                self.assertIn('12:00', html)
+                self.assertIn('18:00', html)
+                self.assertNotIn('type="file"', html)
 
     def test_password_only_connection_never_publishes(self):
         from instagram_connection import connect
-        client=Mock();client.account_info.return_value.username='istanbul.highlights'
-        with patch.dict(os.environ,{'IG_USERNAME':'istanbul.highlights','IG_PASSWORD':'test-only','IG_SESSION':''}):
-            self.assertIs(connect(lambda:client),client)
-        client.set_settings.assert_not_called();client.photo_upload.assert_not_called()
+
+        client = Mock()
+        client.account_info.return_value.username = 'istanbul.highlights'
+        with patch.dict(os.environ, {'IG_USERNAME': 'istanbul.highlights', 'IG_PASSWORD': 'test-only', 'IG_SESSION': ''}):
+            self.assertIs(connect(lambda: client), client)
+        client.set_settings.assert_not_called()
+        client.photo_upload.assert_not_called()

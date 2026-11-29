@@ -67,9 +67,9 @@ def create_app():
     def preview():
         # Fixed site page, no arbitrary URLs or external photos supplied by visitors.
         try:
-            item=site_content.place('https://istanbulhighlights.com/en/ayasofya');content=site_content.photo(item['images'][0])
+            item=site_content.place('https://istanbulhighlights.com/en/ayasofya');content=site_content.photo(item['images'][0]);slides=site_content.slide_copy(item)
             with tempfile.TemporaryDirectory() as folder:
-                raw=Path(folder)/'source.jpg';final=Path(folder)/'final.jpg';raw.write_bytes(content);render_free_design(raw,final,item['title']);result=final.read_bytes()
+                raw=Path(folder)/'source.jpg';final=Path(folder)/'final.jpg';raw.write_bytes(content);render_free_design(raw,final,slides['hook'],slides['subtitle'],slides['kicker'],'1 / 4',True);result=final.read_bytes()
             return send_file(io.BytesIO(result),mimetype='image/jpeg')
         except Exception:return 'Site önizlemesi şu an alınamıyor.',503
     return app

@@ -1,9 +1,8 @@
 name: Istanbul Highlights automatic posts
 on:
   schedule:
-    # Owner explicitly approved frequent checks on Oct 17.
-    # Istanbul 09:07-23:47 every 20 minutes; Python limits publication to 09,11,17 slots.
-    - cron: '7,27,47 6-20 * * *'
+    # Istanbul 12:07-22:47 every 20 minutes; Python enforces 12:00 (Carousel) and 18:00 (Reels) slots.
+    - cron: '7,27,47 9-19 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,6 +19,8 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+      - name: Ensure ffmpeg is installed for Reels
+        run: command -v ffmpeg >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: pip install -r worker-requirements.txt
       - name: Publish only the current unfilled slot
         env:
