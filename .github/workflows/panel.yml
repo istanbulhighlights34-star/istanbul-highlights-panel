@@ -1,11 +1,8 @@
 name: Istanbul Highlights automatic posts
 on:
   schedule:
-    # Clean off-peak triggers (2 primary + 2 backups) to avoid GitHub Actions cron throttling.
-    - cron: '13 9 * * *'   # ~12:13 Istanbul (12:00 Carousel slot)
-    - cron: '37 11 * * *'  # ~14:37 Istanbul (backup for 12:00 Carousel)
-    - cron: '19 15 * * *'  # ~18:19 Istanbul (18:00 Reels slot)
-    - cron: '41 17 * * *'  # ~20:41 Istanbul (backup for 18:00 Reels)
+    # Check every 30 minutes across Istanbul 12:17-02:47 so GitHub Actions cron drops never miss either daily slot.
+    - cron: '17,47 9-23 * * *'
   workflow_dispatch:
 permissions:
   contents: write
