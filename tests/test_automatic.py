@@ -9,6 +9,7 @@ from PIL import Image
 
 import automatic
 import brand
+import music
 import site_content
 
 HTML = (
@@ -237,3 +238,72 @@ class AutomationTests(unittest.TestCase):
             self.assertIs(connect(lambda: client), client)
         client.set_settings.assert_not_called()
         client.photo_upload.assert_not_called()
+
+    def test_music_selection_skips_explicit_and_recent_tracks(self):
+        slot = datetime.fromisoformat('2026-12-02T12:00:00+03:00')
+        item = {'source_url': 'https://istanbulhighlights.com/en/ayasofya'}
+        client = Mock()
+        client.search_music.return_value = [
+            {'id': '1', 'title': 'Explicit Track', 'subtitle': 'Artist A', 'is_explicit': True},
+            {'id': '2', 'title': 'Recent Track', 'subtitle': 'Artist B', 'is_explicit': False},
+            {'id': '3', 'title': 'Bosphorus Chill', 'subtitle': 'Istanbul Trio', 'is_explicit': False},
+        ]
+        history = [{'scheduled_at': '2026-12-01T12:00:00+03:00', 'status': 'published', 'music_id': '2', 'music': 'Recent Track — Artist B'}]
+        picked = music.select_track(client, slot, item, fmt='carousel', history=history)
+        self.assertEqual(music.track_id(picked), '3')
+        self.assertEqual(music.track_label(picked), 'Bosphorus Chill — Istanbul Trio')
+
+        # Fallback to trending when search returns empty, and None on errors.
+        client.search_music.return_value = []
+        client.music_trending.return_value = {
+            'items': [{'track': {'id': '9', 'title': 'Golden Horn', 'display_artist': 'Galata Acoustic', 'is_explicit': False}}]
+        }
+        picked2 = music.select_track(client, slot, item, fmt='reel', history=[])
+        self.assertEqual(music.track_id(picked2), '9')
+
+        client.music_trending.side_effect = RuntimeError('network')
+        self.assertIsNone(music.select_track(client, slot, item, fmt='reel', history=[]))
+
+    def test_carousel_and_reel_use_with_music_endpoints_when_track_available(self):
+        item = site_content.place('https://istanbulhighlights.com/en/ayasofya', HTML)
+        item['image_url'] = item['images'][0]
+        photos = [_dummy_jpeg_bytes((50, 100, 140)), _dummy_jpeg_bytes((140, 110, 85))]
+        env = {'IG_USERNAME': 'istanbul.highlights', 'IG_PASSWORD': 'test-password', 'IG_SESSION': '{}'}
+        track = {'id': '777', 'title': 'Sunset Bosphorus', 'subtitle': 'Chill Mix', 'is_explicit': False}
+
+        # Carousel with music
+        ledger_c = MemoryLedger()
+        client_c = Mock()
+        client_c.account_info.return_value.username = 'istanbul.highlights'
+        client_c.location_search.return_value = []
+        client_c.search_music.return_value = [track]
+        client_c.album_upload_with_music.return_value = Mock(pk=101, code='car101')
+        with patch.dict(os.environ, env), patch('automatic.select_content', return_value=(item, photos)):
+            automatic.run(datetime.fromisoformat('2026-10-09T09:00:00+00:00'), ledger_c, lambda: client_c)
+        self.assertEqual(client_c.album_upload_with_music.call_count, 1)
+        client_c.album_upload.assert_not_called()
+        self.assertEqual(ledger_c.posts[0]['music'], 'Sunset Bosphorus — Chill Mix')
+        self.assertEqual(ledger_c.posts[0]['music_id'], '777')
+
+        # Reel with music
+        ledger_r = MemoryLedger()
+        client_r = Mock()
+        client_r.account_info.return_value.username = 'istanbul.highlights'
+        client_r.location_search.return_value = []
+        client_r.search_music.return_value = [track]
+        client_r.clip_upload_with_music.return_value = Mock(pk=202, code='reel202')
+        with (
+            patch.dict(os.environ, env),
+            patch('automatic.select_content', return_value=(item, photos)),
+            patch('automatic.reels.ffmpeg_available', return_value=True),
+            patch('automatic.reels.render_reel', return_value=True),
+        ):
+            automatic.run(datetime.fromisoformat('2026-10-09T15:00:00+00:00'), ledger_r, lambda: client_r)
+        self.assertEqual(client_r.clip_upload_with_music.call_count, 1)
+        _, kwargs = client_r.clip_upload_with_music.call_args
+        self.assertEqual(kwargs['overlap_duration'], 10000)
+        self.assertEqual(kwargs['original_volume'], 0.0)
+        self.assertEqual(kwargs['music_volume'], 1.0)
+        self.assertIsNotNone(kwargs['thumbnail'])
+        client_r.clip_upload.assert_not_called()
+        self.assertEqual(ledger_r.posts[0]['music'], 'Sunset Bosphorus — Chill Mix')

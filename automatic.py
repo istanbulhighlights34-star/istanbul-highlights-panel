@@ -10,6 +10,7 @@ import uuid
 
 from brand import render_carousel, render_free_design
 from ledger import Ledger
+import music
 import reels
 import site_content
 from instagram_connection import connect
@@ -143,15 +144,46 @@ def run(now=None, ledger=None, client_factory=None):
             loc = resolve_location(client, item)
             extra = {'location': loc} if loc is not None else {}
 
+            track = music.select_track(client, slot, item, fmt=fmt, history=ledger.rows())
+            if fmt == 'reel' and track is not None and hasattr(client, 'clip_music_extra_data'):
+                try:
+                    client.clip_music_extra_data(track)
+                except Exception:
+                    track = None
+
+            track_name = music.track_label(track) if track is not None else None
+            track_key = music.track_id(track) if track is not None else None
+
             # Persist uploading BEFORE the remote upload, so retries cannot duplicate.
-            if not ledger.change(job_id, 'preparing', status='uploading', format=fmt):
+            if not ledger.change(job_id, 'preparing', status='uploading', format=fmt, music=track_name, music_id=track_key):
                 return
             stage = 'uploading'
 
             if fmt == 'reel':
-                media = client.clip_upload(reel_mp4, post['caption'], thumbnail=reel_thumb, **extra)
+                if track is not None and hasattr(client, 'clip_upload_with_music'):
+                    media = client.clip_upload_with_music(
+                        reel_mp4,
+                        post['caption'],
+                        track,
+                        thumbnail=reel_thumb,
+                        overlap_duration=10000,
+                        original_volume=0.0,
+                        music_volume=1.0,
+                        **extra,
+                    )
+                else:
+                    media = client.clip_upload(reel_mp4, post['caption'], thumbnail=reel_thumb, **extra)
             elif len(slide_paths) >= 2:
-                media = client.album_upload(slide_paths, post['caption'], **extra)
+                if track is not None and hasattr(client, 'album_upload_with_music'):
+                    media = client.album_upload_with_music(
+                        slide_paths,
+                        post['caption'],
+                        track,
+                        overlap_duration=30000,
+                        **extra,
+                    )
+                else:
+                    media = client.album_upload(slide_paths, post['caption'], **extra)
             else:
                 final = slide_paths[0] if slide_paths else (root / 'branded.jpg')
                 if not final.exists():
@@ -166,6 +198,8 @@ def run(now=None, ledger=None, client_factory=None):
                 'uploading',
                 status='published',
                 format=fmt,
+                music=track_name,
+                music_id=track_key,
                 media_id=str(media.pk),
                 instagram_url=f'https://www.instagram.com/{url_kind}/{media.code}/',
                 published_at=datetime.now(timezone.utc).isoformat(),
