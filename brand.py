@@ -37,7 +37,13 @@ def tracked_text(draw, text, x, baseline, face, spacing, fill):
 
 
 def logo(size=120, bg=PAPER):
+    asset = Path(__file__).resolve().parent / 'assets' / 'ih-logo-mark.png'
     image = Image.new('RGBA', (size, size), bg)
+    if asset.is_file():
+        with Image.open(asset) as emblem:
+            mark = emblem.convert('RGBA').resize((size, size), Image.Resampling.LANCZOS)
+            image.alpha_composite(mark)
+            return image
     d = ImageDraw.Draw(image)
     d.ellipse((size * .10, size * .10, size * .90, size * .90), outline=ACCENT, width=max(2, round(size * .03)))
     f = font(round(size * .34), True, True)
@@ -258,12 +264,12 @@ def _render_cta_slide(source, destination, item, slides_data, size=(1080, 1350),
     od.rounded_rectangle((card_mx, card_my, card_mx + card_w, card_my + card_h), radius=36, fill=(247, 250, 249, 246), outline=(213, 229, 228, 255), width=2)
     rgba.alpha_composite(overlay)
 
-    ih_logo = logo(96, bg=(0, 0, 0, 0))
+    ih_logo = logo(124, bg=(0, 0, 0, 0))
     rgba = bg.convert('RGBA')
     rgba.alpha_composite(overlay)
-    rgba.alpha_composite(ih_logo, (round((w - 96) / 2), card_my + 52))
+    rgba.alpha_composite(ih_logo, (round((w - 124) / 2), card_my + 42))
     d = ImageDraw.Draw(rgba)
-    cy = card_my + 174
+    cy = card_my + 188
     kface = font(20, serif=False)
     kw = d.textlength(slides_data['kicker'], font=kface) + 44
     _draw_pill(
