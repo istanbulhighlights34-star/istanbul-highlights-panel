@@ -1,5 +1,5 @@
 """Two high-retention daily English posts (12:00 Carousel, 18:00 Reel), bounded delayed execution."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 import argparse
 import hashlib
@@ -24,6 +24,9 @@ def due_slot(now):
         slot = local.replace(hour=hour, minute=0, second=0, microsecond=0)
         if slot <= local:
             return slot
+    if local.hour < 5:
+        prev = local - timedelta(days=1)
+        return prev.replace(hour=HOURS[-1], minute=0, second=0, microsecond=0)
     return None
 
 

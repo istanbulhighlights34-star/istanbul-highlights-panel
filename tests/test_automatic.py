@@ -63,7 +63,7 @@ class AutomationTests(unittest.TestCase):
         for utc_hour, local_hour in [(9, 12), (15, 18)]:
             slot = automatic.due_slot(datetime.fromisoformat(f'2026-10-09T{utc_hour:02}:00:00+00:00'))
             self.assertEqual(slot.hour, local_hour)
-        for stamp in ['2026-10-09T08:59:00+00:00']:
+        for stamp in ['2026-10-09T02:00:00+00:00', '2026-10-09T08:59:00+00:00']:
             self.assertIsNone(automatic.due_slot(datetime.fromisoformat(stamp)))
 
     def test_delayed_run_uses_only_latest_slot_today(self):
@@ -73,7 +73,12 @@ class AutomationTests(unittest.TestCase):
             ('2026-10-17T10:24:00+00:00', 12),
         ]:
             self.assertEqual(automatic.due_slot(datetime.fromisoformat(stamp)).hour, hour)
-        self.assertIsNone(automatic.due_slot(datetime.fromisoformat('2026-10-17T22:00:00+00:00')))
+        # Post-midnight delayed evening run catches yesterday's 18:00 slot.
+        delayed_evening = automatic.due_slot(datetime.fromisoformat('2026-11-30T22:20:21+00:00'))
+        self.assertIsNotNone(delayed_evening)
+        self.assertEqual(delayed_evening.day, 30)
+        self.assertEqual(delayed_evening.hour, 18)
+        self.assertIsNone(automatic.due_slot(datetime.fromisoformat('2026-10-17T02:00:00+00:00')))
 
     def test_discover_skips_hubs_and_only_english_site_photos(self):
         nav_html = (
