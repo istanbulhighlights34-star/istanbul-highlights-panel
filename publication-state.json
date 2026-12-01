@@ -1107,6 +1107,19 @@
       "error": null,
       "media_id": "4042435695650520330",
       "published_at": "2026-12-01T09:05:14.819910+00:00"
+    },
+    {
+      "id": "fcf1560b-629b-500c-a977-f5f066a515ea",
+      "scheduled_at": "2026-12-01T18:00:00+03:00",
+      "created_at": "2026-12-01T21:15:22.160845+00:00",
+      "status": "preparing",
+      "format": "reel",
+      "title": "Emirgan Grove",
+      "caption": "Why Emirgan Grove Belongs on Your Route ✨\n\n📍 Emirgan Grove is a favourite place to spend time among trees without leaving Istanbul. Spread across the slopes above the Bosphorus in Sariyer, it brings together winding paths, ponds, flower beds and historic pavilions.\n💡 Tip: Emirgan is one of the best-known settings for Istanbul's spring tulip celebrations. Flower beds are arranged in changing colours and patterns, making even a short path feel different from one end to the other.\n\n🎧 Watch to the end & save — free audio guide & 3-day interactive map in our bio (@istanbul.highlights).\n\nPlanning a 2026 Istanbul trip? Drop a 📍 below and save Emirgan Grove for later!\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #EmirganGrove #HiddenIstanbul",
+      "source_url": "https://istanbulhighlights.com/en/emirgan-korusu",
+      "image_url": "https://istanbulhighlights.com/images/emirgan-fountain.webp",
+      "instagram_url": null,
+      "error": null
     }
   ]
 }
