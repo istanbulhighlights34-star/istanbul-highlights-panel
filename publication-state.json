@@ -1127,16 +1127,18 @@
       "id": "1617eb5a-b251-5c1a-8c33-7bffc5d00a53",
       "scheduled_at": "2026-12-02T18:00:00+03:00",
       "created_at": "2026-12-02T16:52:04.728473+00:00",
-      "status": "uploading",
+      "status": "published",
       "format": "reel",
       "title": "Suleymaniye Mosque",
       "caption": "Why Suleymaniye Mosque Belongs on Your Route ✨\n\n📍 Suleymaniye Mosque was built by Mimar Sinan for Sultan Suleiman between 1550 and 1557.\n💡 Tip: Its power comes not only from the size of the dome but from the measured relationship of every building. Set on a slope above the Golden Horn and Bosphorus, the complex turns Istanbul's natural topography into an architectural terrace.\n\n🎧 Watch to the end & save — free audio guide & 3-day interactive map in our bio (@istanbul.highlights).\n\nPlanning a 2026 Istanbul trip? Drop a 📍 below and save Suleymaniye Mosque for later!\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #SuleymaniyeMosque #IstanbulArchitecture",
       "source_url": "https://istanbulhighlights.com/en/suleymaniye-camii",
       "image_url": "https://istanbulhighlights.com/images/suleymaniye-view.webp",
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DgdBvSpMVW0/",
       "error": null,
       "music": "Coffee Shop Lo-Fi — jeonjeon",
-      "music_id": "1673730733561791"
+      "music_id": "1673730733561791",
+      "media_id": "4043395688328943028",
+      "published_at": "2026-12-02T16:53:14.872286+00:00"
     }
   ]
 }
