@@ -1161,14 +1161,16 @@
       "id": "7652346e-e8d8-517b-9341-5ce4104d33f9",
       "scheduled_at": "2026-12-03T18:00:00+03:00",
       "created_at": "2026-12-03T18:51:39.522465+00:00",
-      "status": "preparing",
+      "status": "uploading",
       "format": "reel",
       "title": "Suleymaniye Bath",
       "caption": "Why Suleymaniye Bath Belongs on Your Route ✨\n\n📍 Süleymaniye Hamam was built in the 1550s as part of the complex commissioned by Sultan Süleyman and designed by Mimar Sinan.\n💡 Tip: Inside, the progression from changing space to warm and hot rooms reflects the traditional hamam ritual. The heated marble platform and individual washing basins are the defining features.\n\n🎧 Watch to the end & save — free audio guide & 3-day interactive map in our bio (@istanbul.highlights).\n\nWould you add Suleymaniye Bath to Day 1 of your Istanbul trip? Comment YES or NO 👇\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #SuleymaniyeBath #HiddenIstanbul",
       "source_url": "https://istanbulhighlights.com/en/suleymaniye-hamami",
       "image_url": "https://istanbulhighlights.com/images/discover-suleymaniye-hamami-2.webp",
       "instagram_url": null,
-      "error": null
+      "error": null,
+      "music": "鹤归松岭 — Jade Mountain Harmony",
+      "music_id": "1443626650870968"
     }
   ]
 }
