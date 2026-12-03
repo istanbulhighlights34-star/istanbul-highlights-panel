@@ -10,6 +10,7 @@ from PIL import Image
 import automatic
 import brand
 import music
+import reels
 import site_content
 
 HTML = (
@@ -244,22 +245,38 @@ class AutomationTests(unittest.TestCase):
         item = {'source_url': 'https://istanbulhighlights.com/en/ayasofya'}
         client = Mock()
         client.search_music.return_value = [
-            {'id': '1', 'title': 'Explicit Track', 'subtitle': 'Artist A', 'is_explicit': True},
-            {'id': '2', 'title': 'Recent Track', 'subtitle': 'Artist B', 'is_explicit': False},
-            {'id': '3', 'title': 'Bosphorus Chill', 'subtitle': 'Istanbul Trio', 'is_explicit': False},
+            {'id': '1', 'audio_cluster_id': 101, 'title': 'Explicit Track', 'subtitle': 'Artist A', 'is_explicit': True, 'uri': 'https://cdn.example/1.m4a'},
+            {'id': '2', 'audio_cluster_id': 102, 'title': 'Recent Track', 'subtitle': 'Artist B', 'is_explicit': False, 'uri': 'https://cdn.example/2.m4a'},
+            {'id': '3', 'audio_cluster_id': 103, 'title': 'Bosphorus Chill', 'subtitle': 'Istanbul Trio', 'is_explicit': False, 'uri': 'https://cdn.example/3.m4a', 'highlight_start_times_in_ms': [15000], 'duration_in_ms': 45000},
+            {'id': '4', 'title': 'Missing Cluster', 'subtitle': 'Artist D', 'is_explicit': False, 'uri': 'https://cdn.example/4.m4a'},
         ]
         history = [{'scheduled_at': '2026-12-01T12:00:00+03:00', 'status': 'published', 'music_id': '2', 'music': 'Recent Track — Artist B'}]
         picked = music.select_track(client, slot, item, fmt='carousel', history=history)
         self.assertEqual(music.track_id(picked), '3')
+        self.assertEqual(music.track_cluster_id(picked), '103')
+        self.assertEqual(music.track_audio_url(picked), 'https://cdn.example/3.m4a')
+        self.assertEqual(music.track_highlight_start_ms(picked, 10000), 15000)
+        self.assertEqual(music.track_highlight_start_ms({'highlight_start_times_in_ms': [40000], 'duration_in_ms': 45000}, 10000), 35000)
         self.assertEqual(music.track_label(picked), 'Bosphorus Chill — Istanbul Trio')
+
+        cands = music.candidate_tracks(
+            client,
+            slot,
+            item,
+            fmt='reel',
+            history=[{'scheduled_at': '2026-12-01T12:00:00+03:00', 'status': 'published', 'music_id': '2'}],
+            require_audio_url=True,
+        )
+        self.assertEqual([music.track_id(t) for t in cands], ['3', '2'])
 
         # Fallback to trending when search returns empty, and None on errors.
         client.search_music.return_value = []
         client.music_trending.return_value = {
-            'items': [{'track': {'id': '9', 'title': 'Golden Horn', 'display_artist': 'Galata Acoustic', 'is_explicit': False}}]
+            'items': [{'track': {'id': '9', 'audio_cluster_id': 909, 'title': 'Golden Horn', 'display_artist': 'Galata Acoustic', 'is_explicit': False}}]
         }
         picked2 = music.select_track(client, slot, item, fmt='reel', history=[])
         self.assertEqual(music.track_id(picked2), '9')
+        self.assertEqual(music.candidate_tracks(client, slot, item, fmt='reel', history=[], require_audio_url=True), [])
 
         client.music_trending.side_effect = RuntimeError('network')
         self.assertIsNone(music.select_track(client, slot, item, fmt='reel', history=[]))
@@ -269,7 +286,16 @@ class AutomationTests(unittest.TestCase):
         item['image_url'] = item['images'][0]
         photos = [_dummy_jpeg_bytes((50, 100, 140)), _dummy_jpeg_bytes((140, 110, 85))]
         env = {'IG_USERNAME': 'istanbul.highlights', 'IG_PASSWORD': 'test-password', 'IG_SESSION': '{}'}
-        track = {'id': '777', 'title': 'Sunset Bosphorus', 'subtitle': 'Chill Mix', 'is_explicit': False}
+        track = {
+            'id': '777',
+            'audio_cluster_id': 555666,
+            'title': 'Sunset Bosphorus',
+            'subtitle': 'Chill Mix',
+            'is_explicit': False,
+            'uri': 'https://cdn.example/track.m4a',
+            'highlight_start_times_in_ms': [15000],
+            'duration_in_ms': 45000,
+        }
 
         # Carousel with music
         ledger_c = MemoryLedger()
@@ -281,29 +307,97 @@ class AutomationTests(unittest.TestCase):
         with patch.dict(os.environ, env), patch('automatic.select_content', return_value=(item, photos)):
             automatic.run(datetime.fromisoformat('2026-10-09T09:00:00+00:00'), ledger_c, lambda: client_c)
         self.assertEqual(client_c.album_upload_with_music.call_count, 1)
+        _, c_kwargs = client_c.album_upload_with_music.call_args
+        self.assertEqual(c_kwargs['audio_asset_start_time'], 15000)
+        self.assertEqual(c_kwargs['overlap_duration'], 30000)
         client_c.album_upload.assert_not_called()
         self.assertEqual(ledger_c.posts[0]['music'], 'Sunset Bosphorus — Chill Mix')
         self.assertEqual(ledger_c.posts[0]['music_id'], '777')
 
-        # Reel with music
+        # Reel with downloaded & muxed music
         ledger_r = MemoryLedger()
         client_r = Mock()
         client_r.account_info.return_value.username = 'istanbul.highlights'
         client_r.location_search.return_value = []
         client_r.search_music.return_value = [track]
         client_r.clip_upload_with_music.return_value = Mock(pk=202, code='reel202')
-        with (
-            patch.dict(os.environ, env),
-            patch('automatic.select_content', return_value=(item, photos)),
-            patch('automatic.reels.ffmpeg_available', return_value=True),
-            patch('automatic.reels.render_reel', return_value=True),
-        ):
-            automatic.run(datetime.fromisoformat('2026-10-09T15:00:00+00:00'), ledger_r, lambda: client_r)
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_audio = Path(tmp) / 'track_audio.m4a'
+            fake_audio.write_bytes(b'M4A' * 5000)
+            with (
+                patch.dict(os.environ, env),
+                patch('automatic.select_content', return_value=(item, photos)),
+                patch('automatic.reels.ffmpeg_available', return_value=True),
+                patch('automatic.music.download_track_audio', return_value=fake_audio),
+                patch('automatic.reels.effective_audio_start_ms', return_value=15000),
+                patch('automatic.reels.render_reel', return_value=True) as mock_render,
+            ):
+                automatic.run(datetime.fromisoformat('2026-10-09T15:00:00+00:00'), ledger_r, lambda: client_r)
+        self.assertEqual(mock_render.call_args.kwargs['audio_path'], fake_audio)
+        self.assertEqual(mock_render.call_args.kwargs['audio_start_ms'], 15000)
         self.assertEqual(client_r.clip_upload_with_music.call_count, 1)
         _, kwargs = client_r.clip_upload_with_music.call_args
+        self.assertEqual(kwargs['audio_asset_start_time'], 15000)
         self.assertEqual(kwargs['overlap_duration'], 10000)
         self.assertEqual(kwargs['original_volume'], 0.0)
         self.assertEqual(kwargs['music_volume'], 1.0)
         self.assertIsNotNone(kwargs['thumbnail'])
         client_r.clip_upload.assert_not_called()
         self.assertEqual(ledger_r.posts[0]['music'], 'Sunset Bosphorus — Chill Mix')
+
+        # Reel falls back to clip_upload (no fake music metadata) if audio download fails
+        ledger_fb = MemoryLedger()
+        client_fb = Mock()
+        client_fb.account_info.return_value.username = 'istanbul.highlights'
+        client_fb.location_search.return_value = []
+        client_fb.search_music.return_value = [track]
+        client_fb.clip_upload.return_value = Mock(pk=303, code='reel303')
+        with (
+            patch.dict(os.environ, env),
+            patch('automatic.select_content', return_value=(item, photos)),
+            patch('automatic.reels.ffmpeg_available', return_value=True),
+            patch('automatic.music.download_track_audio', return_value=None),
+            patch('automatic.reels.render_reel', return_value=True) as mock_render_fb,
+        ):
+            automatic.run(datetime.fromisoformat('2026-10-09T15:00:00+00:00'), ledger_fb, lambda: client_fb)
+        self.assertIsNone(mock_render_fb.call_args.kwargs['audio_path'])
+        self.assertEqual(client_fb.clip_upload.call_count, 1)
+        client_fb.clip_upload_with_music.assert_not_called()
+        self.assertIsNone(ledger_fb.posts[0]['music'])
+
+    def test_download_track_audio_and_reel_mux_args(self):
+        track = {'id': '88', 'audio_cluster_id': 99, 'title': 'Lo-Fi', 'uri': 'https://cdn.example/song.m4a'}
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_resp = Mock()
+            fake_resp.iter_content.return_value = [b'x' * 12000]
+            with patch('music.requests.get', return_value=fake_resp):
+                audio_file = music.download_track_audio(Mock(), track, tmp)
+            self.assertIsNotNone(audio_file)
+            self.assertTrue(audio_file.is_file())
+
+            p1 = Path(tmp) / 'a.jpg'
+            p2 = Path(tmp) / 'b.jpg'
+            p1.write_bytes(_dummy_jpeg_bytes((45, 95, 130)))
+            p2.write_bytes(_dummy_jpeg_bytes((120, 100, 80)))
+            item = site_content.place('https://istanbulhighlights.com/en/ayasofya', HTML)
+            slides_data = site_content.slide_copy(item)
+            out_mp4 = Path(tmp) / 'reel.mp4'
+            out_thumb = Path(tmp) / 'thumb.jpg'
+
+            def fake_run(cmd, **kwargs):
+                out_mp4.write_bytes(b'0' * 60000)
+                return Mock(returncode=0)
+
+            with (
+                patch('reels.ffmpeg_available', return_value=True),
+                patch('reels._probe_audio_duration', return_value=30.0),
+                patch('reels.subprocess.run', side_effect=fake_run) as mock_sub,
+            ):
+                ok = reels.render_reel(
+                    [p1, p2], out_mp4, out_thumb, item, slides_data, audio_path=audio_file, audio_start_ms=15000
+                )
+            self.assertTrue(ok)
+            cmd = mock_sub.call_args.args[0]
+            self.assertIn('15.000', cmd)
+            self.assertIn('[aout]', cmd)
+            self.assertNotIn('anullsrc=channel_layout=stereo:sample_rate=44100', cmd)

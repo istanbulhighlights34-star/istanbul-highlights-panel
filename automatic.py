@@ -134,22 +134,62 @@ def run(now=None, ledger=None, client_factory=None):
             reel_thumb = root / 'reel_thumb.jpg'
             slide_paths = []
 
-            if fmt == 'reel':
-                if not reels.render_reel(raw_paths, reel_mp4, reel_thumb, item, slides_data):
-                    fmt = 'carousel'
-            if fmt != 'reel':
-                slide_paths = render_carousel(raw_paths, root / 'slides', item, slides_data)
+            if fmt == 'reel' and not reels.ffmpeg_available():
+                fmt = 'carousel'
 
             client = connect(client_factory)
             loc = resolve_location(client, item)
             extra = {'location': loc} if loc is not None else {}
 
-            track = music.select_track(client, slot, item, fmt=fmt, history=ledger.rows())
-            if fmt == 'reel' and track is not None and hasattr(client, 'clip_music_extra_data'):
-                try:
-                    client.clip_music_extra_data(track)
-                except Exception:
+            history = ledger.rows()
+            track = None
+            audio_path = None
+            audio_start_ms = 0
+
+            if fmt == 'reel':
+                candidates = music.candidate_tracks(
+                    client, slot, item, fmt='reel', history=history, require_audio_url=True
+                )
+                for cand in candidates[:3]:
+                    if hasattr(client, 'clip_music_extra_data'):
+                        try:
+                            client.clip_music_extra_data(cand)
+                        except Exception:
+                            continue
+                    downloaded = music.download_track_audio(client, cand, root)
+                    if downloaded is not None:
+                        track = cand
+                        audio_path = downloaded
+                        requested_ms = music.track_highlight_start_ms(track, 10000)
+                        audio_start_ms = reels.effective_audio_start_ms(
+                            audio_path, requested_ms, clip_duration_ms=10000
+                        )
+                        break
+
+                if not reels.render_reel(
+                    raw_paths,
+                    reel_mp4,
+                    reel_thumb,
+                    item,
+                    slides_data,
+                    audio_path=audio_path,
+                    audio_start_ms=audio_start_ms,
+                ):
+                    fmt = 'carousel'
                     track = None
+                    audio_path = None
+                    audio_start_ms = 0
+
+            if fmt != 'reel':
+                slide_paths = render_carousel(raw_paths, root / 'slides', item, slides_data)
+                track = music.select_track(client, slot, item, fmt=fmt, history=history)
+                if track is not None and hasattr(client, '_feed_music_params'):
+                    try:
+                        client._feed_music_params(track)
+                    except Exception:
+                        track = None
+                if track is not None:
+                    audio_start_ms = music.track_highlight_start_ms(track, 30000)
 
             track_name = music.track_label(track) if track is not None else None
             track_key = music.track_id(track) if track is not None else None
@@ -160,12 +200,13 @@ def run(now=None, ledger=None, client_factory=None):
             stage = 'uploading'
 
             if fmt == 'reel':
-                if track is not None and hasattr(client, 'clip_upload_with_music'):
+                if track is not None and audio_path is not None and hasattr(client, 'clip_upload_with_music'):
                     media = client.clip_upload_with_music(
                         reel_mp4,
                         post['caption'],
                         track,
                         thumbnail=reel_thumb,
+                        audio_asset_start_time=audio_start_ms,
                         overlap_duration=10000,
                         original_volume=0.0,
                         music_volume=1.0,
@@ -179,6 +220,7 @@ def run(now=None, ledger=None, client_factory=None):
                         slide_paths,
                         post['caption'],
                         track,
+                        audio_asset_start_time=audio_start_ms,
                         overlap_duration=30000,
                         **extra,
                     )
