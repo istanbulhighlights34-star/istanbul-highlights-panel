@@ -1190,6 +1190,19 @@
       "music_id": "669024486124052",
       "media_id": "4044636282223842991",
       "published_at": "2026-12-04T09:57:26.779162+00:00"
+    },
+    {
+      "id": "b876fa34-b580-5887-99a7-f6e78372ad66",
+      "scheduled_at": "2026-12-04T18:00:00+03:00",
+      "created_at": "2026-12-04T19:10:49.989683+00:00",
+      "status": "preparing",
+      "format": "reel",
+      "title": "Bagdat Avenue",
+      "caption": "Why Bagdat Avenue Belongs on Your Route ✨\n\n📍 Bağdat Avenue runs through a succession of neighbourhoods near the Marmara coast. Tree-lined stretches, shops, restaurants and broad pavements give it a different rhythm from the narrow streets of the old city.\n💡 Tip: Choose a manageable section around the neighbourhood you want to explore instead of trying to walk the entire avenue. Browse side streets, pause at a café and continue towards the coast for a change of scenery.\n\n🎧 Watch to the end & save — free audio guide & 3-day interactive map in our bio (@istanbul.highlights).\n\nHave you visited Bagdat Avenue yet, or is it still on your bucket list? Let us know 👇\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #BagdatAvenue #HiddenIstanbul",
+      "source_url": "https://istanbulhighlights.com/en/bagdat-caddesi",
+      "image_url": "https://istanbulhighlights.com/images/discover-bagdat-caddesi-2.webp",
+      "instagram_url": null,
+      "error": null
     }
   ]
 }
