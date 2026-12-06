@@ -1229,14 +1229,16 @@
       "id": "f4e03182-64e0-5012-be6b-90fb2bccec04",
       "scheduled_at": "2026-12-06T18:00:00+03:00",
       "created_at": "2026-12-06T17:56:16.149866+00:00",
-      "status": "preparing",
+      "status": "uploading",
       "format": "reel",
       "title": "Dolmabahce Palace",
       "caption": "What to Know Before Visiting Dolmabahce Palace ✨\n\n📍 Dolmabahce Palace opens a very different chapter in Istanbul's palace history.\n💡 Tip: Dolmabahce does not belong to a single style. Baroque, Rococo, Neoclassical and Ottoman elements work together throughout the building.\n\n🎧 Watch to the end & save — free audio guide & 3-day interactive map in our bio (@istanbul.highlights).\n\nWould you add Dolmabahce Palace to Day 1 of your Istanbul trip? Comment YES or NO 👇\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #DolmabahcePalace #IstanbulHistory",
       "source_url": "https://istanbulhighlights.com/en/dolmabahce-sarayi",
       "image_url": "https://istanbulhighlights.com/images/dolmabahce-sarayi-crystal-staircase.webp",
       "instagram_url": null,
-      "error": null
+      "error": null,
+      "music": "Sevdiğim (Guitar Cover) — Dimitris Isaris",
+      "music_id": "1042003598207018"
     }
   ]
 }
