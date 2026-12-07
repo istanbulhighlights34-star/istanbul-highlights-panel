@@ -11,9 +11,11 @@ from PIL import Image, ImageStat
 ORIGIN = 'https://istanbulhighlights.com'
 SKIP = {
     'guides', 'about', 'contact', 'privacy', 'terms', 'affiliate-disclosure',
-    'photo-credits', 'istanbul-3-day-itinerary', 'historic-peninsula',
-    'galata-beyoglu', 'bosphorus-besiktas', 'destinations',
-    'discover-istanbul', 'emergency-consular',
+    'photo-credits', 'istanbul-1-day-itinerary', 'istanbul-2-day-itinerary',
+    'istanbul-3-day-itinerary', 'istanbul-5-day-itinerary',
+    'istanbul-airport-transfer', 'istanbul-museum-pass-2026',
+    'historic-peninsula', 'galata-beyoglu', 'bosphorus-besiktas',
+    'destinations', 'discover-istanbul', 'emergency-consular',
 }
 
 ICONIC_SLUGS = (
@@ -75,6 +77,11 @@ UI_NOISE_PREFIXES = (
     'follow us on instagram',
     'this is a self-guided route',
     'follow the stops in order',
+    '2026 quick facts',
+    'compare options',
+    'practical clarity',
+    'common myth',
+    'verified fact',
 )
 
 
@@ -425,7 +432,7 @@ def slide_copy(item):
         'tip_heading': tip_heading,
         'tip_text': tip_text,
         'cta_headline': 'Save This for Your Istanbul Trip',
-        'cta_sub': 'Free audio guide, insider tips & interactive Google Maps route planner — link in bio.',
+        'cta_sub': '1–5 day itineraries, free audio guide & interactive map — link in bio.',
     }
 
 
@@ -469,7 +476,7 @@ def caption(item, format_type='carousel'):
         f"{copy['hook']} ✨\n\n"
         f"📍 {copy['story_text']}\n"
         f"💡 Tip: {copy['tip_text']}\n\n"
-        f"🎧 {action_word} — free audio guide & 3-day interactive map in our bio (@istanbul.highlights).\n\n"
+        f"🎧 {action_word} — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\n"
         f"{questions[idx % len(questions)]}\n\n"
         f"{hashtags(item)}"
     )
