@@ -1246,14 +1246,16 @@
       "id": "61fdedbe-486b-5e44-9318-653a74d9c9f4",
       "scheduled_at": "2026-12-08T18:00:00+03:00",
       "created_at": "2026-12-08T21:25:46.828086+00:00",
-      "status": "preparing",
+      "status": "uploading",
       "format": "reel",
       "title": "Maiden's Tower",
       "caption": "Maiden's Tower: Essential 2026 Guide ✨\n\n📍 The Maiden's Tower is one of those Istanbul landmarks that feels larger than its physical size.\n💡 Tip: After its recent restoration, the tower is mainly visited as a museum and viewpoint. Inside, displays explain its changing roles; outside, the view brings Hagia Sophia, Topkapi Palace, Sultanahmet, Galata and Uskudar into the same frame.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nHave you visited Maiden's Tower yet, or is it still on your bucket list? Let us know 👇\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #MaidensTower #Bosphorus",
       "source_url": "https://istanbulhighlights.com/en/kiz-kulesi",
       "image_url": "https://istanbulhighlights.com/images/kiz-kulesi-aerial.webp",
       "instagram_url": null,
-      "error": null
+      "error": null,
+      "music": "Moroccan Coffee Shop Lofi Beats — Khaled Tawfik",
+      "music_id": "1234489734945493"
     }
   ]
 }
