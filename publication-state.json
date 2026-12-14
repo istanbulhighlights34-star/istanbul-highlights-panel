@@ -1297,14 +1297,16 @@
       "id": "7a3d3295-a499-5320-9298-d27b63c2d44d",
       "scheduled_at": "2026-12-13T18:00:00+03:00",
       "created_at": "2026-12-14T01:00:49.700625+00:00",
-      "status": "preparing",
+      "status": "uploading",
       "format": "reel",
       "title": "Galataport Istanbul",
       "caption": "Inside Galataport Istanbul: Quick Visitor Guide ✨\n\n📍 Thinking of Galataport simply as a shopping center misses much of its appeal. On the waterfront between Karakoy and Tophane, the Bosphorus is part of the experience rather than a distant backdrop.\n💡 Tip: Thinking of Galataport simply as a shopping center misses much of its appeal. On the waterfront between Karakoy and Tophane, the Bosphorus is part of the experience rather than a distant backdrop.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nPlanning a 2026 Istanbul trip? Drop a 📍 below and save Galataport Istanbul for later!\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #GalataportIstanbul #Bosphorus",
       "source_url": "https://istanbulhighlights.com/en/galataport",
       "image_url": "https://istanbulhighlights.com/images/galataport-cruise.webp",
       "instagram_url": null,
-      "error": null
+      "error": null,
+      "music": "Streets of Istanbul — Turkish Lofi Beats",
+      "music_id": "783108904553892"
     }
   ]
 }
