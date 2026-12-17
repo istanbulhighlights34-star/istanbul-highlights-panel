@@ -1326,6 +1326,19 @@
       "music_id": "2109692006322637",
       "media_id": "4053621946237223072",
       "published_at": "2026-12-16T19:30:33.812882+00:00"
+    },
+    {
+      "id": "6c5a72c3-7f76-57eb-a143-77e18ded23c9",
+      "scheduled_at": "2026-12-17T18:00:00+03:00",
+      "created_at": "2026-12-17T15:51:40.371057+00:00",
+      "status": "preparing",
+      "format": "reel",
+      "title": "Yildiz Grove",
+      "caption": "Yildiz Grove: Essential 2026 Guide ✨\n\n📍 Yıldız Grove forms a green landscape between the Bosphorus shore and the heights associated with Yıldız Palace.\n💡 Tip: Choose a loop through the canopy rather than treating the grove as a single viewpoint. Notice the changes in level, planted clearings and historic pavilion exteriors. Café or dining facilities operate separately and may have their own hours.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nHave you visited Yildiz Grove yet, or is it still on your bucket list? Let us know 👇\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #YildizGrove #HiddenIstanbul",
+      "source_url": "https://istanbulhighlights.com/en/yildiz-korusu",
+      "image_url": "https://istanbulhighlights.com/images/discover-yildiz-korusu-2.webp",
+      "instagram_url": null,
+      "error": null
     }
   ]
 }
