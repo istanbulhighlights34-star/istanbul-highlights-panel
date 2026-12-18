@@ -1348,16 +1348,18 @@
       "id": "b5ddd270-dc7b-5808-a9b5-0a8fbe83484b",
       "scheduled_at": "2026-12-18T18:00:00+03:00",
       "created_at": "2026-12-18T15:48:02.238900+00:00",
-      "status": "uploading",
+      "status": "published",
       "format": "reel",
       "title": "Beylerbeyi Palace",
       "caption": "Inside Beylerbeyi Palace: Quick Visitor Guide ✨\n\n📍 The present Beylerbeyi Palace was built for Sultan Abdülaziz between 1863 and 1865. Serving as a summer residence and a setting for state guests, it brought elaborate nineteenth-century Ottoman interiors to the Asian shore of the Bosphorus.\n💡 Tip: The palace's main building includes ceremonial and residential spaces, with rich furnishings and decorative ceilings. Outside, the waterside façade and garden setting reveal its relationship with the strait.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nHave you visited Beylerbeyi Palace yet, or is it still on your bucket list? Let us know 👇\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #BeylerbeyiPalace #Bosphorus",
       "source_url": "https://istanbulhighlights.com/en/beylerbeyi-sarayi",
       "image_url": "https://istanbulhighlights.com/images/discover-beylerbeyi-sarayi-3.webp",
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DhGHID9s4LT/",
       "error": null,
       "music": "Travel Vibe — BoDleasons",
-      "music_id": "401465782418860"
+      "music_id": "401465782418860",
+      "media_id": "4054959854831502035",
+      "published_at": "2026-12-18T15:48:45.984553+00:00"
     }
   ]
 }
