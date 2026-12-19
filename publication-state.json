@@ -1365,16 +1365,18 @@
       "id": "29324f91-8ebe-5e24-8b93-9fdee92bcf9d",
       "scheduled_at": "2026-12-19T18:00:00+03:00",
       "created_at": "2026-12-19T15:01:23.203088+00:00",
-      "status": "uploading",
+      "status": "published",
       "format": "reel",
       "title": "Istiklal Avenue",
       "caption": "What to Know Before Visiting Istiklal Avenue ✨\n\n📍 Istiklal Avenue is the roughly 1.4-kilometre urban spine between Taksim and Tunel squares.\n💡 Tip: A direct walk takes roughly 25–35 minutes, but allow two to four hours for churches, passages and museums. For an easier downhill route, take the M2 metro to Taksim and walk toward Tunel.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nWould you add Istiklal Avenue to Day 1 of your Istanbul trip? Comment YES or NO 👇\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #IstiklalAvenue #HiddenIstanbul",
       "source_url": "https://istanbulhighlights.com/en/istiklal-caddesi",
       "image_url": "https://istanbulhighlights.com/images/istiklal-caddesi-tram.webp",
-      "instagram_url": null,
+      "instagram_url": "https://www.instagram.com/reel/DhImlPDMN2V/",
       "error": null,
       "music": "Coffee Shop — Luminary Lofi & Jazz Cafe",
-      "music_id": "947475004807593"
+      "music_id": "947475004807593",
+      "media_id": "4055661148994854293",
+      "published_at": "2026-12-19T15:02:08.157216+00:00"
     }
   ]
 }
