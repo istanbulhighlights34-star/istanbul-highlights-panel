@@ -1411,6 +1411,19 @@
       "music_id": "1073038152071306",
       "media_id": "4057232607223609613",
       "published_at": "2026-12-21T19:04:18.983057+00:00"
+    },
+    {
+      "id": "7374fae1-3151-53dc-b182-0639b367c752",
+      "scheduled_at": "2026-12-22T18:00:00+03:00",
+      "created_at": "2026-12-22T16:51:48.109510+00:00",
+      "status": "preparing",
+      "format": "reel",
+      "title": "Khedive Pavilion",
+      "caption": "Why Khedive Pavilion Belongs on Your Route ✨\n\n📍 Built in 1907 for Abbas Hilmi II, the last Ottoman-era khedive of Egypt, Hidiv Pavilion stands above the Bosphorus in Çubuklu.\n💡 Tip: The exterior and tower rise within a landscaped grove of trees and winding paths. Walk through the grounds to appreciate the building's position on the hillside.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nPlanning a 2026 Istanbul trip? Drop a 📍 below and save Khedive Pavilion for later!\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #KhedivePavilion #IstanbulHistory",
+      "source_url": "https://istanbulhighlights.com/en/hidiv-kasri",
+      "image_url": "https://istanbulhighlights.com/images/discover-hidiv-kasri-3.webp",
+      "instagram_url": null,
+      "error": null
     }
   ]
 }
