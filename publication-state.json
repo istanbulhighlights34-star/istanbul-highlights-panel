@@ -1433,14 +1433,16 @@
       "id": "f1f1ef23-5313-58a9-8b9f-ac2b6b0e0c34",
       "scheduled_at": "2026-12-23T18:00:00+03:00",
       "created_at": "2026-12-23T16:41:20.954997+00:00",
-      "status": "preparing",
+      "status": "uploading",
       "format": "reel",
       "title": "Grand Bazaar",
       "caption": "Inside Grand Bazaar: Quick Visitor Guide ✨\n\n📍 The Grand Bazaar is far more than an old shopping centre. It is a living quarter of Istanbul, with covered streets, small courtyards, domed bedestens, hans and workshops that have kept working for centuries.\n💡 Tip: The historic core grew from bedestens established on the orders of Mehmed II shortly after the conquest of Constantinople. The first bedesten was a secure centre for valuable textiles, jewellery, weapons and other precious goods.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nPlanning a 2026 Istanbul trip? Drop a 📍 below and save Grand Bazaar for later!\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #GrandBazaar #IstanbulHistory",
       "source_url": "https://istanbulhighlights.com/en/kapalicarsi",
       "image_url": "https://istanbulhighlights.com/images/grand-bazaar-nuruosmaniye.webp",
       "instagram_url": null,
-      "error": null
+      "error": null,
+      "music": "Travel Diary — The Folks",
+      "music_id": "1185701582871845"
     }
   ]
 }
