@@ -2,7 +2,14 @@
 import base64
 import io
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps, ImageStat
+from PIL import Image, ImageCms, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps, ImageStat
+
+_SRGB_ICC = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
+
+
+def _save_vivid_jpeg(image, destination):
+    rgb = image.convert('RGB') if image.mode != 'RGB' else image
+    rgb.save(destination, 'JPEG', quality=96, subsampling=0, optimize=True, icc_profile=_SRGB_ICC)
 
 PAPER = '#F7FAF9'
 INK = '#173443'
@@ -53,30 +60,41 @@ def logo(size=120, bg=PAPER):
 
 def enhance_photo(image):
     rgb = ImageOps.exif_transpose(image).convert('RGB')
-    stat = ImageStat.Stat(rgb.convert('L'))
-    mean_luma = stat.mean[0]
-    if mean_luma < 95:
-        factor = min(1.25, max(1.04, 102.0 / max(mean_luma, 45.0)))
-        rgb = ImageEnhance.Brightness(rgb).enhance(factor)
-    rgb = ImageEnhance.Color(rgb).enhance(1.12)
-    rgb = ImageEnhance.Contrast(rgb).enhance(1.08)
-    rgb = ImageEnhance.Sharpness(rgb).enhance(1.08)
+    lo, hi = ImageStat.Stat(rgb.convert('L')).extrema[0]
+    if hi - lo >= 25:
+        auto = ImageOps.autocontrast(rgb, cutoff=(0.4, 0.4))
+        rgb = Image.blend(rgb, auto, 0.7)
+    mean_luma = ImageStat.Stat(rgb.convert('L')).mean[0]
+    if mean_luma < 105:
+        gamma = max(0.78, min(0.94, mean_luma / 115.0))
+        lut = [round(255 * ((i / 255.0) ** gamma)) for i in range(256)]
+        rgb = rgb.point(lut * 3)
+    sat_mean = ImageStat.Stat(rgb.convert('HSV')).mean[1]
+    if sat_mean < 65:
+        sat_factor = 1.32
+    elif sat_mean < 105:
+        sat_factor = 1.24
+    else:
+        sat_factor = 1.15
+    rgb = ImageEnhance.Color(rgb).enhance(sat_factor)
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.14)
     return rgb
 
 
 def _fit_photo(source, size):
     with Image.open(source) as img:
         enhanced = enhance_photo(img)
-        return ImageOps.fit(enhanced, size, method=Image.Resampling.LANCZOS)
+        fitted = ImageOps.fit(enhanced, size, method=Image.Resampling.LANCZOS)
+        return fitted.filter(ImageFilter.UnsharpMask(radius=1.3, percent=125, threshold=2))
 
 
-def _apply_vertical_gradient(canvas, y_start, y_end, top_rgba, bottom_rgba):
+def _apply_vertical_gradient(canvas, y_start, y_end, top_rgba, bottom_rgba, power=1.85):
     w, _ = canvas.size
     h = max(1, y_end - y_start)
     strip = Image.new('RGBA', (1, h))
     px = strip.load()
     for i in range(h):
-        t = (i / max(1, h - 1)) ** 1.25
+        t = (i / max(1, h - 1)) ** power
         px[0, i] = (
             round(top_rgba[0] + (bottom_rgba[0] - top_rgba[0]) * t),
             round(top_rgba[1] + (bottom_rgba[1] - top_rgba[1]) * t),
@@ -156,8 +174,32 @@ def render_free_design(
     swipe_hint=False,
 ):
     canvas = _fit_photo(source, (1080, 1350))
-    rgba = _apply_vertical_gradient(canvas, 0, 260, (13, 31, 42, 160), (13, 31, 42, 0))
-    rgba = _apply_vertical_gradient(rgba, 560, 1350, (13, 31, 42, 0), (13, 31, 42, 238))
+    rgba = canvas.convert('RGBA')
+    measure_draw = ImageDraw.Draw(rgba)
+    max_w = 952
+    h_size = 64
+    lines = []
+    while h_size >= 44:
+        h_face = font(h_size, serif=True, bold=True)
+        lines = _wrap_text(measure_draw, headline, h_face, max_w, max_lines=3)
+        if len(lines) <= 3 and all(measure_draw.textlength(line, font=h_face) <= max_w for line in lines):
+            if len(lines) <= 2 or h_size <= 54:
+                break
+        h_size -= 4
+    h_face = font(h_size, serif=True, bold=True)
+    h_lh = round(h_size * 1.16)
+
+    sub_face = font(29, serif=False)
+    sub_lines = _wrap_text(measure_draw, subtitle, sub_face, max_w, max_lines=2) if subtitle else []
+    sub_lh = 40
+
+    footer_y = 1265
+    sub_h = len(sub_lines) * sub_lh + (18 if sub_lines else 0)
+    head_h = len(lines) * h_lh
+    headline_y = footer_y - 34 - sub_h - head_h
+
+    grad_top = max(780, headline_y - 110)
+    rgba = _apply_vertical_gradient(rgba, grad_top, 1350, (13, 31, 42, 0), (13, 31, 42, 228))
 
     kicker_face = font(21, serif=False)
     _draw_pill(
@@ -173,28 +215,6 @@ def render_free_design(
         )
 
     d = ImageDraw.Draw(rgba)
-    max_w = 952
-    h_size = 64
-    lines = []
-    while h_size >= 44:
-        h_face = font(h_size, serif=True, bold=True)
-        lines = _wrap_text(d, headline, h_face, max_w, max_lines=3)
-        if len(lines) <= 3 and all(d.textlength(line, font=h_face) <= max_w for line in lines):
-            if len(lines) <= 2 or h_size <= 54:
-                break
-        h_size -= 4
-    h_face = font(h_size, serif=True, bold=True)
-    h_lh = round(h_size * 1.16)
-
-    sub_face = font(29, serif=False)
-    sub_lines = _wrap_text(d, subtitle, sub_face, max_w, max_lines=2) if subtitle else []
-    sub_lh = 40
-
-    footer_y = 1265
-    sub_h = len(sub_lines) * sub_lh + (18 if sub_lines else 0)
-    head_h = len(lines) * h_lh
-    headline_y = footer_y - 34 - sub_h - head_h
-
     d.rounded_rectangle((64, headline_y - 24, 160, headline_y - 18), radius=3, fill=TEAL_BRIGHT)
     after_h = _draw_lines(d, lines, 64, headline_y, h_face, WHITE, h_lh)
     if sub_lines:
@@ -210,7 +230,7 @@ def render_free_design(
     else:
         d.text((1016, footer_y + 18), 'istanbulhighlights.com', font=font(24, serif=True), fill=TEAL_BRIGHT, anchor='rm')
 
-    rgba.convert('RGB').save(destination, 'JPEG', quality=92)
+    _save_vivid_jpeg(rgba, destination)
     return True
 
 
@@ -219,8 +239,8 @@ def _render_split_editorial_slide(source, destination, label, heading, body, sli
     top_photo = _fit_photo(source, (1080, photo_h))
     canvas = Image.new('RGB', (1080, 1350), PAPER)
     canvas.paste(top_photo, (0, 0))
-    rgba = _apply_vertical_gradient(canvas, 0, 180, (13, 31, 42, 130), (13, 31, 42, 0))
-    rgba = _apply_vertical_gradient(rgba, photo_h - 110, photo_h, (247, 250, 249, 0), (247, 250, 249, 255))
+    rgba = canvas.convert('RGBA')
+    ImageDraw.Draw(rgba).line((0, photo_h, 1080, photo_h), fill=TEAL_BRIGHT, width=3)
 
     _draw_pill(
         rgba, 1080 - 60, 52, slide_badge, font(21, serif=False),
@@ -245,13 +265,13 @@ def _render_split_editorial_slide(source, destination, label, heading, body, sli
     d.text((68, 1288), '@istanbul.highlights', font=font(22, serif=False), fill=ACCENT, anchor='lm')
     d.text((1012, 1288), 'SWIPE  →', font=font(20, serif=False), fill=MUTED, anchor='rm')
 
-    rgba.convert('RGB').save(destination, 'JPEG', quality=92)
+    _save_vivid_jpeg(rgba, destination)
 
 
 def _render_cta_slide(source, destination, item, slides_data, size=(1080, 1350), badge='4 / 4'):
     w, h = size
     bg = _fit_photo(source, size).filter(ImageFilter.GaussianBlur(14))
-    bg = ImageEnhance.Brightness(bg).enhance(0.42)
+    bg = ImageEnhance.Brightness(bg).enhance(0.52)
     rgba = bg.convert('RGBA')
 
     card_mx = 76
@@ -298,7 +318,7 @@ def _render_cta_slide(source, destination, item, slides_data, size=(1080, 1350),
 
     d = ImageDraw.Draw(rgba)
     d.text((w / 2, card_my + card_h - 46), f'{badge} · @istanbul.highlights', font=font(22, serif=False), fill=ACCENT, anchor='mm')
-    rgba.convert('RGB').save(destination, 'JPEG', quality=92)
+    _save_vivid_jpeg(rgba, destination)
 
 
 def render_carousel(image_paths, output_dir, item, slides_data):
@@ -346,9 +366,31 @@ def render_carousel(image_paths, output_dir, item, slides_data):
 def _render_reel_text_frame(source, destination, kicker, headline, body, footer_badge):
     # Safe zones for 1080x1920 IG Reels: keep text inside y=290..1460.
     canvas = _fit_photo(source, (1080, 1920))
-    rgba = _apply_vertical_gradient(canvas, 0, 420, (13, 31, 42, 165), (13, 31, 42, 0))
-    rgba = _apply_vertical_gradient(rgba, 760, 1540, (13, 31, 42, 0), (13, 31, 42, 232))
-    rgba = _apply_vertical_gradient(rgba, 1540, 1920, (13, 31, 42, 232), (13, 31, 42, 244))
+    rgba = canvas.convert('RGBA')
+    measure_draw = ImageDraw.Draw(rgba)
+    max_w = 936
+    h_size = 66
+    lines = []
+    while h_size >= 46:
+        h_face = font(h_size, serif=True, bold=True)
+        lines = _wrap_text(measure_draw, headline, h_face, max_w, max_lines=3)
+        if len(lines) <= 3 and all(measure_draw.textlength(l, font=h_face) <= max_w for l in lines):
+            break
+        h_size -= 4
+    h_face = font(h_size, serif=True, bold=True)
+    h_lh = round(h_size * 1.18)
+
+    b_face = font(34, serif=False)
+    b_lines = _wrap_text(measure_draw, body, b_face, max_w, max_lines=4) if body else []
+    b_lh = 48
+
+    safe_bottom = 1435
+    body_h = len(b_lines) * b_lh + (22 if b_lines else 0)
+    head_h = len(lines) * h_lh
+    start_y = safe_bottom - 66 - body_h - head_h
+
+    grad_top = max(1020, start_y - 130)
+    rgba = _apply_vertical_gradient(rgba, grad_top, 1920, (13, 31, 42, 0), (13, 31, 42, 232))
 
     kface = font(24, serif=False)
     _draw_pill(
@@ -358,34 +400,13 @@ def _render_reel_text_frame(source, destination, kicker, headline, body, footer_
     )
 
     d = ImageDraw.Draw(rgba)
-    max_w = 936
-    h_size = 66
-    lines = []
-    while h_size >= 46:
-        h_face = font(h_size, serif=True, bold=True)
-        lines = _wrap_text(d, headline, h_face, max_w, max_lines=3)
-        if len(lines) <= 3 and all(d.textlength(l, font=h_face) <= max_w for l in lines):
-            break
-        h_size -= 4
-    h_face = font(h_size, serif=True, bold=True)
-    h_lh = round(h_size * 1.18)
-
-    b_face = font(34, serif=False)
-    b_lines = _wrap_text(d, body, b_face, max_w, max_lines=4) if body else []
-    b_lh = 48
-
-    safe_bottom = 1435
-    body_h = len(b_lines) * b_lh + (22 if b_lines else 0)
-    head_h = len(lines) * h_lh
-    start_y = safe_bottom - 66 - body_h - head_h
-
     d.rounded_rectangle((72, start_y - 24, 176, start_y - 18), radius=3, fill=TEAL_BRIGHT)
     after_h = _draw_lines(d, lines, 72, start_y, h_face, WHITE, h_lh)
     if b_lines:
         _draw_lines(d, b_lines, 72, after_h + 16, b_face, CREAM, b_lh)
 
     d.text((72, safe_bottom), footer_badge, font=font(24, serif=False), fill=TEAL_BRIGHT, anchor='lm')
-    rgba.convert('RGB').save(destination, 'JPEG', quality=92)
+    _save_vivid_jpeg(rgba, destination)
 
 
 def render_reel_frames(image_paths, output_dir, item, slides_data):

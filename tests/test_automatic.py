@@ -132,6 +132,27 @@ class AutomationTests(unittest.TestCase):
                 with Image.open(s) as img:
                     self.assertEqual(img.size, (1080, 1350))
 
+    def test_vivid_photo_pipeline_keeps_upper_photo_unfogged(self):
+        item = site_content.place('https://istanbulhighlights.com/en/ayasofya', HTML)
+        slides_data = site_content.slide_copy(item)
+        with tempfile.TemporaryDirectory() as tmp:
+            p1 = Path(tmp) / 'vivid1.jpg'
+            p2 = Path(tmp) / 'vivid2.jpg'
+            p1.write_bytes(_dummy_jpeg_bytes((40, 165, 215)))
+            p2.write_bytes(_dummy_jpeg_bytes((210, 135, 55)))
+            out_slides = brand.render_carousel([p1, p2], Path(tmp) / 'out', item, slides_data)
+            with Image.open(out_slides[0]) as s1, Image.open(out_slides[1]) as s2:
+                self.assertEqual(s1.size, (1080, 1350))
+                self.assertEqual(s2.size, (1080, 1350))
+                self.assertIn('icc_profile', s1.info)
+                self.assertIn('icc_profile', s2.info)
+                r1, g1, b1 = s1.getpixel((540, 300))
+                r2, g2, b2 = s2.getpixel((540, 300))
+                self.assertGreater(b1, 180)
+                self.assertLess(r1, 90)
+                self.assertGreater(r2, 180)
+                self.assertLess(b2, 90)
+
     def exercise_carousel(self, failure=False):
         ledger = MemoryLedger()
         client = Mock()
