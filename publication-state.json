@@ -1450,14 +1450,16 @@
       "id": "574dd2fd-f7a3-5c97-8139-08487d9eca2f",
       "scheduled_at": "2026-12-24T18:00:00+03:00",
       "created_at": "2026-12-24T16:33:46.693304+00:00",
-      "status": "preparing",
+      "status": "uploading",
       "format": "reel",
       "title": "Anatolian Fortress",
       "caption": "Why Anatolian Fortress Belongs on Your Route ✨\n\n📍 Anadolu Hisarı was built under Sultan Bayezid I in the late fourteenth century at one of the Bosphorus's narrowest points.\n💡 Tip: Look at the fortress's relation to the shore and the mouth of the Göksu. Restoration has brought the monument into a museum setting, while the surrounding neighbourhood adds cafés and ordinary waterfront life.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nHave you visited Anatolian Fortress yet, or is it still on your bucket list? Let us know 👇\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #AnatolianFortress #Bosphorus",
       "source_url": "https://istanbulhighlights.com/en/anadolu-hisari",
       "image_url": "https://istanbulhighlights.com/images/discover-anadolu-hisari-3.webp",
       "instagram_url": null,
-      "error": null
+      "error": null,
+      "music": "A Place For Every Traveler — Seba Tellechea",
+      "music_id": "1338026957915929"
     }
   ]
 }
