@@ -1479,6 +1479,19 @@
       "music_id": "1777132666521885",
       "media_id": "4060058718882155484",
       "published_at": "2026-12-25T16:39:19.587049+00:00"
+    },
+    {
+      "id": "382751d0-8bbb-5fd3-8e46-b90b2f6317c4",
+      "scheduled_at": "2026-12-26T18:00:00+03:00",
+      "created_at": "2026-12-26T15:43:41.455396+00:00",
+      "status": "preparing",
+      "format": "reel",
+      "title": "Pera Museum",
+      "caption": "Why Pera Museum Belongs on Your Route ✨\n\n📍 Pera Museum in Tepebaşı brings several worlds together just a short walk from the bustle of İstiklal Street. Paintings interpreting the Ottoman world, weights explaining trade in Anatolia and colourful Kütahya ceramics belong to the same visit.\n💡 Tip: Open Tuesday, Wednesday, Thursday and Saturday 10.00–19.00, Friday 10.00–22.00 and Sunday 12.00–18.00. Closed Monday. Allow approximately 1.5–2.5 hours for a first visit, longer for a detailed temporary exhibition or a film.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nPlanning a 2026 Istanbul trip? Drop a 📍 below and save Pera Museum for later!\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #PeraMuseum #IstanbulMuseums",
+      "source_url": "https://istanbulhighlights.com/en/pera-muzesi",
+      "image_url": "https://istanbulhighlights.com/images/pera-ceramics.webp",
+      "instagram_url": null,
+      "error": null
     }
   ]
 }
