@@ -1552,14 +1552,16 @@
       "id": "edbcf425-1c37-51d5-bbf7-933b198c7ec3",
       "scheduled_at": "2026-12-30T18:00:00+03:00",
       "created_at": "2026-12-30T17:03:51.671439+00:00",
-      "status": "preparing",
+      "status": "uploading",
       "format": "reel",
       "title": "Karakoy",
       "caption": "What to Know Before Visiting Karakoy ✨\n\n📍 Karaköy sits where the Golden Horn meets the Bosphorus, below the slopes of Galata. Long shaped by shipping, commerce and banking, its streets mix substantial historic buildings with workshops and a newer café and gallery scene.\n💡 Tip: Explore side streets around the port, then continue towards Galataport and Istanbul Modern for a different view of the shore. For Galata Tower and İstiklal, head uphill or use the historic Tünel connection.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nHave you visited Karakoy yet, or is it still on your bucket list? Let us know 👇\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #Karakoy #HiddenIstanbul",
       "source_url": "https://istanbulhighlights.com/en/karakoy",
       "image_url": "https://istanbulhighlights.com/images/discover-karakoy-2.webp",
       "instagram_url": null,
-      "error": null
+      "error": null,
+      "music": "Cozy Coffee Shop Beats — A$AP Cookie, Lofi Beats, Lofi Music",
+      "music_id": "1481186015927192"
     }
   ]
 }
