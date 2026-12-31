@@ -1569,14 +1569,16 @@
       "id": "19cdbd3c-047a-580f-9e54-af4fb3e07405",
       "scheduled_at": "2026-12-31T18:00:00+03:00",
       "created_at": "2026-12-31T17:16:25.993895+00:00",
-      "status": "preparing",
+      "status": "uploading",
       "format": "reel",
       "title": "Miniaturk",
       "caption": "Miniaturk: Essential 2026 Guide ✨\n\n📍 Miniaturk brings scaled models of historic buildings from different parts of Turkey together in one park. Hagia Sophia, Mount Nemrut, Safranbolu houses, mosques, churches, bridges and ancient ruins can be compared during a single walk.\n💡 Tip: Recreating domes, minarets, carved facades and stonework at a small scale requires careful design and skilled labour. Trains, boats, cable cars and moving figures in some models make the visit active and engaging for families.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nWould you add Miniaturk to Day 1 of your Istanbul trip? Comment YES or NO 👇\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #Miniaturk #IstanbulMuseums",
       "source_url": "https://istanbulhighlights.com/en/minaturk",
       "image_url": "https://istanbulhighlights.com/images/miniat%C3%BCrk-church.webp",
       "instagram_url": null,
-      "error": null
+      "error": null,
+      "music": "鹤归松岭 — Jade Mountain Harmony",
+      "music_id": "1443626650870968"
     }
   ]
 }
