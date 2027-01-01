@@ -1586,14 +1586,16 @@
       "id": "67a37d21-2a79-59d1-8dea-b41c40c63b26",
       "scheduled_at": "2027-01-01T18:00:00+03:00",
       "created_at": "2027-01-01T17:30:08.241370+00:00",
-      "status": "preparing",
+      "status": "uploading",
       "format": "reel",
       "title": "Kanlica",
       "caption": "Inside Kanlica: Quick Visitor Guide ✨\n\n📍 Kanlıca lies on the Asian shore of the Bosphorus, north of the bridges. Its waterfront square, small streets and historic setting make it a compact stop on a coastal journey.\n💡 Tip: Take a seat near the water, watch ferries pass and explore a few streets behind the landing area. The attraction is the combination of a familiar local taste with views of the strait, rather than a large collection of monuments.\n\n🎧 Watch to the end & save — 1–5 day itineraries, free audio guide & interactive map in our bio (@istanbul.highlights).\n\nPlanning a 2026 Istanbul trip? Drop a 📍 below and save Kanlica for later!\n\n#VisitIstanbul #IstanbulItinerary #IstanbulTips #Kanlica #Bosphorus",
       "source_url": "https://istanbulhighlights.com/en/kanlica",
       "image_url": "https://istanbulhighlights.com/images/discover-kanlica-2.webp",
       "instagram_url": null,
-      "error": null
+      "error": null,
+      "music": "Breath of the Bamboo Flute — Nguyễn Hoài Nam",
+      "music_id": "1281413530301836"
     }
   ]
 }
